@@ -1,7 +1,8 @@
 ![Credit: 朧月](mascot.jpg)
 
-# Template Dasar IF2130 Sistem Operasi - 2026/2027
-Template dasar untuk Tugas Besar IF2130 - Sistem Operasi 2026/2027
+# jojOS
+Basically another try at IF2130 course, but this time i'll try to build it solo and only use free tier model (if needed, otherwise pure writing). To be honest i don't really understand the one i built with my team. But now, i hope that i can gain the knowledge of how AI works
+and also learn more about pwn, specifically the one that's on the kernel, pray for me in these next 6 weeks.
 
 ## README Specification
 
