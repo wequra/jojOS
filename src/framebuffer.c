@@ -38,5 +38,10 @@ void framebuffer_write(uint8_t row, uint8_t col, char c, uint8_t fg, uint8_t bg)
 }
 
 void framebuffer_clear(void) {
-    // TODO : Implement
+    for(int c=0;c<80;c++){
+        for(int r=0;r<25;r++){
+            framebuffer_write(r, c, ' ', 0x07, 0x00);
+        }
+    }
+    framebuffer_set_cursor(0,0);
 }
