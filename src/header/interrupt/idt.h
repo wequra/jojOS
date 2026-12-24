@@ -44,7 +44,7 @@ struct InterruptDescriptorTable {
 } __attribute__((packed));
 
 extern struct InterruptDescriptorTable interrupt_descriptor_table;
-extern void *isr_stub_table[ISR_STUB_TABLE_LIMIT];
+extern void *isr_stub_table[ISR_STUB_TABLE_LIMIT];  
 
 void set_interrupt_gate(uint8_t int_vector, void *handler_address,
                         uint16_t gdt_seg_selector, uint8_t privilege);

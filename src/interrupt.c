@@ -1,10 +1,10 @@
 #include "header/interrupt/interrupt.h"
 #include "header/cpu/portio.h"
+#include "header/keyboard/keyboard.h"
 
 // Activate PIC mask for keyboard only
 void activate_keyboard_interrupt(void) {
-    // Enable only IRQ1 (keyboard) on master PIC, disable all on slave PIC
-    out(PIC1_DATA, PIC_DISABLE_ALL_MASK & ~(1 << 1));
+    out(PIC1_DATA, PIC_DISABLE_ALL_MASK & ~(1 << IRQ_KEYBOARD));
     out(PIC2_DATA, PIC_DISABLE_ALL_MASK);
 }
 
@@ -58,19 +58,18 @@ void pic_remap(void){
  */
 void main_interrupt_handler(struct InterruptFrame frame) {
     switch (frame.int_number) {
-        case IRQ_TIMER:
-            // optional timer tick
-            pic_ack(frame.int_number - PIC1_OFFSET);
+        case (PIC1_OFFSET + IRQ_KEYBOARD):
+            keyboard_isr();
             break;
 
-        case IRQ_KEYBOARD:
-            // optional keyboard read from 0x60
-            pic_ack(frame.int_number - PIC1_OFFSET);
+        case (PIC1_OFFSET + IRQ_TIMER):
+            pic_ack(IRQ_TIMER);
             break;
 
         default:
-            if (frame.int_number >= PIC1_OFFSET && frame.int_number < PIC1_OFFSET + 16) {
-                pic_ack(frame.int_number - PIC1_OFFSET);
+            if (frame.int_number >= PIC1_OFFSET &&
+                frame.int_number < PIC1_OFFSET + 16) {
+                pic_ack((uint8_t)(frame.int_number - PIC1_OFFSET));
             }
             break;
     }
