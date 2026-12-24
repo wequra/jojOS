@@ -32,7 +32,7 @@ void framebuffer_write(uint8_t row, uint8_t col, char c, uint8_t fg, uint8_t bg)
     // Set warna background & teks
     uint8_t color = (uint8_t)(((bg << 4) | (fg & 0x0F)));
 
-    // Set di memory, byte pertama karakter, byte kedua gambar
+    // Set di memory, byte pertama karakter, byte kedua warna
     mem[offset] = (uint8_t) c;
     mem[offset+1] = color; 
 }
