@@ -6,7 +6,16 @@
 #include "header/cpu/portio.h"
 
 void framebuffer_set_cursor(uint8_t r, uint8_t c) {
-    // TODO : Implement
+    if(r >= 25 || c >= 80) return;
+    uint32_t pos = c + 80*r;
+    uint16_t hi_half = pos >> 8;
+    uint16_t lo_half = pos & 0xFF;
+
+    out(0x3D4, 0x0E);
+	out(0x3D5, hi_half);
+
+	out(0x3D4, 0x0F);
+	out(0x3D5, lo_half);
 }
 
 void framebuffer_write(uint8_t row, uint8_t col, char c, uint8_t fg, uint8_t bg) {
