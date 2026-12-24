@@ -1,8 +1,11 @@
 #include "header/interrupt/interrupt.h"
+#include "header/cpu/portio.h"
 
 // Activate PIC mask for keyboard only
-void activate_keyboard_interrupt(void){
-
+void activate_keyboard_interrupt(void) {
+    // Enable only IRQ1 (keyboard) on master PIC, disable all on slave PIC
+    out(PIC1_DATA, PIC_DISABLE_ALL_MASK & ~(1 << 1));
+    out(PIC2_DATA, PIC_DISABLE_ALL_MASK);
 }
 
 // I/O port wait, around 1-4 microsecond, for I/O synchronization purpose
@@ -56,36 +59,19 @@ void pic_remap(void){
 void main_interrupt_handler(struct InterruptFrame frame) {
     switch (frame.int_number) {
         case IRQ_TIMER:
+            // optional timer tick
             pic_ack(frame.int_number - PIC1_OFFSET);
             break;
 
         case IRQ_KEYBOARD:
-            // TODO: read scancode from port 0x60 / call keyboard handler
-            pic_ack(frame.int_number - PIC1_OFFSET);
-            break;
-
-        // Other Master PIC IRQs (IRQ2–IRQ7)
-        case IRQ_CASCADE:
-        case IRQ_COM2:
-        case IRQ_COM1:
-        case IRQ_LPT2:
-        case IRQ_FLOPPY_DISK:
-        case IRQ_LPT1_SPUR:
-        // Slave PIC IRQs (IRQ8–IRQ15)
-        case IRQ_CMOS:
-        case IRQ_PERIPHERAL_1:
-        case IRQ_PERIPHERAL_2:
-        case IRQ_PERIPHERAL_3:
-        case IRQ_MOUSE:
-        case IRQ_FPU:
-        case IRQ_PRIMARY_ATA:
-        case IRQ_SECOND_ATA:
+            // optional keyboard read from 0x60
             pic_ack(frame.int_number - PIC1_OFFSET);
             break;
 
         default:
-            // CPU exceptions (0x00–0x1F) or unhandled vectors
-            // Do NOT send PIC EOI here unless it is actually an IRQ vector
+            if (frame.int_number >= PIC1_OFFSET && frame.int_number < PIC1_OFFSET + 16) {
+                pic_ack(frame.int_number - PIC1_OFFSET);
+            }
             break;
     }
 }
