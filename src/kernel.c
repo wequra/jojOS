@@ -7,16 +7,18 @@
 #include "header/interrupt/interrupt.h"
 #include "header/keyboard/keyboard.h"
 #include "header/driver/disk.h"
+#include "header/stdlib/string.h"
+#include "header/filesystem/ext2.h"
 
 void kernel_setup(void) {
     load_gdt(&_gdt_gdtr);
     pic_remap();
-    activate_keyboard_interrupt();
     initialize_idt();
+    activate_keyboard_interrupt();
     framebuffer_clear();
     framebuffer_set_cursor(0, 0);
-    struct BlockBuffer b;
-    for (int i = 0; i < 512; i++) b.buf[i] = i % 16;
-        write_blocks(&b, 17, 1);
+
+    initialize_filesystem_ext2();
+
     while (true);
 }
